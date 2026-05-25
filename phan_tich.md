@@ -1,0 +1,7 @@
+# Phân tích: 3 Lý do tuyệt đối KHÔNG dùng System.out.println() trên Production
+
+1. **Mất dấu vết hoàn toàn khi có sự cố (Không Persistence):** System.out.println() chỉ in dữ liệu tạm thời ra màn hình Console. Khi tắt ứng dụng hoặc server bị khởi động lại (restart/crash), toàn bộ chữ trên Console sẽ bay màu. Bạn sẽ không có bất kỳ file .log nào lưu lại trên ổ cứng để tra cứu xem hôm qua hệ thống bị lỗi gì.
+
+2. **Không phân loại được mức độ nghiêm trọng (Thiếu Log Levels):** Mọi thứ in ra đều như nhau (chỉ là text thuần). Bạn không thể lọc ra được đâu là thông báo bình thường (INFO), đâu là cảnh báo (WARN), đâu là lỗi sập hệ thống (ERROR). Khi hệ thống có hàng triệu dòng log mỗi ngày, việc tìm lỗi bằng mắt thường là bất khả thi.
+
+3. **Gây nghẽn cổ chai và giảm hiệu năng hệ thống (Performance Bottleneck):** System.out.println() là một tiến trình đồng bộ (Synchronous) và có cơ chế khóa (Lock). Nếu hàng ngàn User cùng mua hàng lúc Flash Sale và hệ thống phải in ra màn hình liên tục, nó sẽ bắt các luồng xử lý (Threads) phải xếp hàng chờ đợi nhau, gây giật lag hoặc thậm chí sập Server. Các thư viện như Logback/SLF4J sử dụng cơ chế ghi bất đồng bộ (Asynchronous) giúp giải quyết triệt để vấn đề này.
